@@ -94,7 +94,7 @@ Los atributos [Authorize] y Roles se revisan en el backend; ocultar botones no c
 
 TiendaWeb2/Program.cs : 189
 
-Antes de servir HTML: /gestion.html admite personal; /cuenta.html admite clientes. Sin sesión redirige al login; rol incorrecto recibe 403.
+Antes de servir HTML: /gestion.html admite personal; /cuenta.html admite clientes. Sin sesión redirige al login; rol incorrecto recibe 403. También cubre URL con barras repetidas.
 
 TiendaWeb2/Controllers/VentasController.cs : 22
 
@@ -279,7 +279,7 @@ GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
 
 ## PUNTO 13. Frontend que puedan explicar
 
-TiendaWeb2/Program.cs : 212
+TiendaWeb2/Program.cs : 213
 
 UseDefaultFiles y UseStaticFiles sirven los archivos de wwwroot.
 
@@ -335,7 +335,7 @@ Revisión del 30 de noviembre de 2026, con SDK .NET 8.0.428. Las pruebas locales
 
 | Publicación Release | dotnet publish generó los archivos para el servidor. |
 
-| API real | 80 comprobaciones correctas: roles, JWT, API Key, validaciones, ventas, stock y bloqueo. |
+| API real | 86 comprobaciones correctas: roles, JWT, API Key, validaciones, ventas, stock y bloqueo. |
 
 | Interfaz Chromium | 19 comprobaciones correctas: formularios, compras, permisos, vista móvil, filtros y scroll. |
 

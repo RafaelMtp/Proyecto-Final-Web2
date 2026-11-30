@@ -114,7 +114,7 @@ $env:PROBAR_NAVEGADOR="1"
 python pruebas/verificar_todo.py
 ```
 
-Resultados de la revisión del 30/11/2026: 80 comprobaciones API y 19 de interfaz con servidor real. La compilación final se realiza sin errores ni advertencias. Detalle en `documentacion/RESULTADOS_API.json` y `RESULTADOS_INTERFAZ.json`. Estas pruebas no verifican un hosting externo.
+Resultados de la revisión del 30/11/2026: 86 comprobaciones API y 19 de interfaz con servidor real. La compilación final se realiza sin errores ni advertencias. Detalle en `documentacion/RESULTADOS_API.json` y `RESULTADOS_INTERFAZ.json`. Estas pruebas no verifican un hosting externo.
 
 ## Publicación y Git
 

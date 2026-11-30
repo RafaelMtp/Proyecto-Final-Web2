@@ -56,6 +56,9 @@ def pruebas(dbpath, env):
     r=estado('GET','/gestion.html',302,'URL de gestión exige sesión')
     verificar(r[2]['Location']=='/login.html','Redirección a login')
     estado('GET','/cuenta.html',302,'URL de compras exige sesión')
+    estado('GET','//gestion.html',302,'Gestión con doble barra exige sesión')
+    estado('GET','///gestion.html',302,'Gestión con triple barra exige sesión')
+    estado('GET','//cuenta.html',302,'Cuenta con doble barra exige sesión')
     r=estado('GET','/api/productos?pagina=1&tamano=12',200,'Catálogo paginado')
     cat=r[1]; primer=cat['productos'][0]
     verificar(len(cat['productos'])==12 and cat['total']==34 and cat['hayMas'],'12 productos de 34')
@@ -71,7 +74,10 @@ def pruebas(dbpath, env):
     c1=registrar('Cliente Uno'); t1,u1,k1=login(c1)
     c2=registrar('Cliente Dos'); t2,u2,k2=login(c2)
     estado('GET','/gestion.html',403,'Cliente rechazado por URL',cookie=k1)
+    estado('GET','//gestion.html',403,'Cliente rechazado con doble barra',cookie=k1)
+    estado('GET','///gestion.html',403,'Cliente rechazado con triple barra',cookie=k1)
     estado('GET','/cuenta.html',200,'Cliente abre su cuenta',cookie=k1)
+    estado('GET','//cuenta.html',200,'Cliente autorizado con doble barra',cookie=k1)
     estado('GET','/api/auth/usuarios',403,'Cliente no lista usuarios',token=t1)
     estado('POST','/api/auth/empleados',403,'Cliente no crea personal',
            {'nombre':'Intruso','correo':'intruso@pruebas.local','clave':CLAVE},t1)

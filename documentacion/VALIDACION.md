@@ -3,7 +3,7 @@
 - SDK real .NET 8.0.428 y runtime ASP.NET Core 8.0.34 en Linux.
 - Solución Proyecto_Final_Web2.sln: Debug y Release sin errores ni advertencias.
 - dotnet publish Release completado.
-- 80 comprobaciones API con servidor y SQLite reales: registro, JWT, roles, URL, validaciones, API Key, compras, bloqueo y concurrencia.
+- 86 comprobaciones API con servidor y SQLite reales: registro, JWT, roles, URL, validaciones, API Key, compras, bloqueo y concurrencia.
 - 19 comprobaciones de navegador Chromium/Playwright: formularios reales, compras, roles, pantalla móvil, filtro, scroll y sin errores JavaScript.
 - Arranque del perfil http en Debug desde otra carpeta con espacios.
 - Primer administrador leído desde User Secrets sin ADMIN_EMAIL/ADMIN_PASSWORD; contraseña Unicode conservada.
@@ -26,3 +26,9 @@ resuelven rutas desde su propia carpeta, incluso si contienen espacios.
 Ejecutar `python pruebas/verificar_todo.py`. Para incluir el navegador, seguir README.md.
 Las pruebas usan credenciales aleatorias y una base temporal; no contienen datos del equipo.
 No se modifican ni se borran las cuentas y ventas de DatosLocal.
+
+Se corrigieron dos casos encontrados en la verificación adicional: las conexiones
+SQLite del verificador se cierran explícitamente para liberar la base temporal
+en Windows, y el filtro de URL privadas también reconoce barras repetidas.
+Las seis pruebas nuevas cubren usuarios anónimos, clientes sin permiso y
+clientes autorizados usando esas variantes de URL.

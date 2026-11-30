@@ -190,10 +190,11 @@ app.UseAuthentication();
 // Protege las URL antes de servir el HTML.
 app.Use(async (ctx, next) =>
 {
-    string ruta = (ctx.Request.Path.Value ?? "").TrimEnd('/').ToLowerInvariant();
-    string[] roles = ruta switch {
-        "/gestion.html" => new[] { "Administrador", "Empleado" },
-        "/cuenta.html" => new[] { "Cliente" },
+    // Reconoce también rutas con barras repetidas.
+    string pagina = (ctx.Request.Path.Value ?? "").Replace('\\', '/').TrimEnd('/').Split('/').Last().ToLowerInvariant();
+    string[] roles = pagina switch {
+        "gestion.html" => new[] { "Administrador", "Empleado" },
+        "cuenta.html" => new[] { "Cliente" },
         _ => Array.Empty<string>()
     };
     if (roles.Length > 0)
