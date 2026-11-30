@@ -1,6 +1,7 @@
 """Prueba el servidor real en una base temporal. No modifica la tienda del equipo."""
 import base64, concurrent.futures, hashlib, hmac, json, os, secrets, shutil, socket
 import sqlite3, subprocess, tempfile, time, urllib.error, urllib.request
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,7 +90,7 @@ def pruebas(dbpath, env):
     estado('POST','/api/auth/empleados',403,'Empleado no crea administradores',
            {'nombre':'Extra','correo':'extra@pruebas.local','clave':CLAVE,'rol':'Administrador'},te)
     estado('PUT',f'/api/auth/usuarios/{au["id"]}/estado',400,'No suspender al propio administrador',{'activo':False},admin)
-    with sqlite3.connect(dbpath) as db:
+    with closing(sqlite3.connect(dbpath)) as db:
         verificar(db.execute('SELECT COUNT(*) FROM Empleados').fetchone()[0]==3,'Todo el personal figura en Empleados')
         hashes=db.execute('SELECT ClaveHash,ClaveSalt FROM Usuarios').fetchall()
         verificar(all(h.startswith('600000.') and CLAVE not in h for h,s in hashes),'Contraseñas con hash PBKDF2')
@@ -138,7 +139,7 @@ def pruebas(dbpath, env):
     def comprar(_): return pedir('POST','/api/ventas',{'items':[{'productoId':carrera['id'],'cantidad':1}]},t1)[0]
     with concurrent.futures.ThreadPoolExecutor(2) as pool: codigos=list(pool.map(comprar,range(2)))
     verificar(sorted(codigos)==[200,409],'Dos compras simultáneas: solo una recibe el último producto')
-    with sqlite3.connect(dbpath) as db:
+    with closing(sqlite3.connect(dbpath)) as db:
         verificar(db.execute('SELECT Existencia FROM Productos WHERE Id=?',(carrera['id'],)).fetchone()[0]==0,'Stock nunca negativo')
         verificar(db.execute('PRAGMA foreign_key_check').fetchall()==[],'Relaciones SQLite consistentes')
     estado('POST','/api/auth/salir',200,'Cerrar sesión del navegador')
