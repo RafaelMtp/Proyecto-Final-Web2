@@ -34,11 +34,13 @@ if (Encoding.UTF8.GetByteCount(secreto) < 32)
 builder.Services.AddDbContext<TiendaDb>(o => o.UseSqlite($"Data Source={rutaDb}"));
 builder.Services.AddSingleton(new Tokens(secreto));
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 131072);
+// PUNTO 4: mensajes claros cuando los datos no son válidos.
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
     o.InvalidModelStateResponseFactory = ctx => new BadRequestObjectResult(new {
         mensaje = "Revisa los campos: texto, correo, contraseña, precio y cantidades válidos.",
         errores = ctx.ModelState.Where(x => x.Value!.Errors.Count > 0).Select(x => x.Key).ToArray()
     }));
+// PUNTO 3: comprueba firma, emisor, audiencia, cuenta y rol del JWT.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
@@ -89,6 +91,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o => {
     if (System.Net.IPAddress.TryParse(Environment.GetEnvironmentVariable("TRUSTED_PROXY_IP"), out var ip))
         o.KnownProxies.Add(ip);
 });
+// PUNTO 9: limita intentos de acceso por dirección IP.
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -130,14 +133,15 @@ using (var scope = app.Services.CreateScope())
             db.Productos.Add(new Producto { Codigo = $"TEC-{i + 7:00}", Nombre = extras[i],
                 Descripcion = "Artículo de tecnología", PrecioCentavos = 9900 + i * 2500, Existencia = 20 + i });
     }
+    // PUNTO 1: el primer administrador también pertenece a Empleados.
     // Crea el primer administrador, también en Empleados.
-    string? email = Environment.GetEnvironmentVariable("ADMIN_EMAIL")?.Trim().ToLowerInvariant();
-    string? password = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
+    string? email = (Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? builder.Configuration["Admin:Correo"])?.Trim().ToLowerInvariant();
+    string? password = Environment.GetEnvironmentVariable("ADMIN_PASSWORD") ?? builder.Configuration["Admin:Clave"];
     if (!db.Usuarios.Any(u => u.Rol == "Administrador"))
     {
         if (string.IsNullOrWhiteSpace(email) || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email)
             || password is null || password.Length < 8 || password.Length > 72)
-            throw new InvalidOperationException("Configura ADMIN_EMAIL y ADMIN_PASSWORD (8 a 72 caracteres) para el primer arranque.");
+            throw new InvalidOperationException("Primer arranque: ejecuta CONFIGURAR.ps1 en la carpeta de la solución y después inicia TiendaWeb2. También puedes definir ADMIN_EMAIL y ADMIN_PASSWORD.");
         var (hash, salt) = Claves.Crear(password);
         var admin = new Usuario { Nombre = "Administrador", Correo = email, ClaveHash = hash,
             ClaveSalt = salt, Rol = "Administrador" };
@@ -150,6 +154,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseForwardedHeaders();
+// PUNTO 12: redirección HTTPS y HSTS; el certificado se instala en el hosting.
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
@@ -157,15 +162,18 @@ if (!app.Environment.IsDevelopment())
 }
 app.Use(async (ctx, next) =>
 {
+    // PUNTO 7: evita cargar la aplicación dentro de un iframe.
     ctx.Response.Headers["X-Frame-Options"] = "DENY";
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    // PUNTO 8: solo permite scripts y recursos del propio sitio.
     ctx.Response.Headers["Content-Security-Policy"] =
         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
         "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
     if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.Headers["Cache-Control"] = "no-store";
     await next();
 });
+// PUNTO 4: errores controlados sin exponer detalles internos.
 app.UseExceptionHandler(error => error.Run(async ctx =>
 {
     var ex = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
@@ -178,6 +186,7 @@ app.UseExceptionHandler(error => error.Run(async ctx =>
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
+// PUNTO 3: rechaza URL privadas antes de servir el HTML.
 // Protege las URL antes de servir el HTML.
 app.Use(async (ctx, next) =>
 {
@@ -200,6 +209,7 @@ app.Use(async (ctx, next) =>
     await next();
 });
 app.UseAuthorization();
+// PUNTO 13: sirve HTML, CSS y JavaScript de wwwroot.
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapControllers();

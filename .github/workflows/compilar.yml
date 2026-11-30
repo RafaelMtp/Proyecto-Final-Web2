@@ -1,15 +1,27 @@
 name: Compilar y probar Web 2
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   verificar:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '8.0.x'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: microsoft/setup-msbuild@v2
+        if: runner.os == 'Windows'
+        with:
+          vs-version: '[17.0,18.0)'
+      - name: Compilar con MSBuild de Visual Studio 2022
+        if: runner.os == 'Windows'
+        run: msbuild Proyecto_Final_Web2.sln /restore /p:Configuration=Debug /nologo
       - name: API real con SQLite temporal
         run: python pruebas/verificar_todo.py

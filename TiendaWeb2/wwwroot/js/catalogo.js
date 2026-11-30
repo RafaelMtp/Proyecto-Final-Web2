@@ -98,6 +98,7 @@ new IntersectionObserver(entradas => {
     if (entradas[0].isIntersecting) cargarProductos();
 }, { rootMargin: '180px' }).observe(document.getElementById('finScroll'));
 
+// PUNTO 13: envía identificadores y cantidades de la compra.
 document.getElementById('btnComprar').addEventListener('click', async e => {
     if (!carrito.length) return mensaje('avisoCompra', 'Primero agrega un producto.', true);
     if (!sessionStorage.getItem(LLAVE)) return location.href = 'login.html';

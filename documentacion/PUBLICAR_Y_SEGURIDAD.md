@@ -2,10 +2,12 @@
 
 El código y las pruebas locales están terminados. Estos pasos requieren una cuenta/servidor externo y un dominio comprado; no se han ejecutado ni contratado servicios. Un dominio gratuito del proveedor no demuestra por sí mismo el requisito de **adquirir** un dominio.
 
+Esta entrega usa .NET 8 por compatibilidad con el equipo. Su soporte terminó el 10/11/2026; antes de una publicación permanente actualicen a una versión soportada y repitan las pruebas. Fuente: https://dotnet.microsoft.com/platform/support/policy/dotnet-core .
+
 ## Ruta preparada: VPS Linux con Nginx
 
-1. El responsable elige el hosting y verifica su costo antes de contratar. Debe permitir ASP.NET Core 10, almacenamiento persistente y acceso de administración.
-2. Instala en el servidor el runtime ASP.NET Core 10, Nginx y Certbot con el plugin de Nginx siguiendo su documentación oficial. En tu computadora ejecuta:
+1. El responsable elige el hosting y verifica su costo antes de contratar. Debe permitir ASP.NET Core 8, almacenamiento persistente y acceso de administración.
+2. Instala en el servidor el runtime ASP.NET Core 8, Nginx y Certbot con el plugin de Nginx siguiendo su documentación oficial. En tu computadora ejecuta:
    `dotnet publish TiendaWeb2/TiendaWeb2.csproj -c Release -o publicar`.
 3. Crea el usuario de servicio `web2`. Copia el contenido de `publicar` a `/var/www/web2`. Crea `/var/lib/web2` y permite escritura solo al usuario de servicio. El código publicado puede ser de lectura para ese usuario.
 4. Copia `despliegue/web2.env.example` a `/etc/web2.env`; reemplaza **todos** los valores de ejemplo por datos elegidos por el responsable. Usa secretos distintos y aleatorios; `openssl rand -hex 32` genera uno. Protege el archivo con permisos `600` y propietario `root`. Nunca lo subas a GitHub.
@@ -32,6 +34,6 @@ Publica la aplicación .NET en App Service; configura variables de entorno y una
 
 ## Fuentes
 
-- Microsoft: https://learn.microsoft.com/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-10.0
+- Microsoft: https://learn.microsoft.com/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-8.0
 - Microsoft: https://learn.microsoft.com/azure/app-service/tutorial-secure-domain-certificate
 - Certbot: https://certbot.eff.org/instructions

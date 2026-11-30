@@ -13,6 +13,7 @@ namespace TiendaWeb2.Controllers;
 [Route("api/auth")]
 public class AuthController(TiendaDb db, Tokens tokens) : ControllerBase
 {
+    // PUNTO 1: el registro público siempre crea clientes.
     [HttpPost("registro")]
     [EnableRateLimiting("acceso")]
     public async Task<IActionResult> Registro(RegistroDto datos)
@@ -27,6 +28,7 @@ public class AuthController(TiendaDb db, Tokens tokens) : ControllerBase
         return Ok(new { mensaje = "Cuenta creada. Ahora inicia sesión." });
     }
 
+    // PUNTO 1: valida credenciales y entrega un JWT.
     [HttpPost("login")]
     [EnableRateLimiting("acceso")]
     public async Task<IActionResult> Login(LoginDto datos)
@@ -39,6 +41,7 @@ public class AuthController(TiendaDb db, Tokens tokens) : ControllerBase
             return Unauthorized(new { mensaje = "Credenciales incorrectas." });
         if (usuario.BloqueadoHastaUtc > DateTime.UtcNow)
             return StatusCode(429, new { mensaje = "Cuenta bloqueada temporalmente. Intenta en 15 minutos." });
+        // PUNTO 9: tres fallos bloquean la cuenta 15 minutos.
         if (!Claves.Verificar(datos.Clave, usuario.ClaveHash, usuario.ClaveSalt))
         {
             usuario.IntentosFallidos++;
@@ -88,6 +91,7 @@ public class AuthController(TiendaDb db, Tokens tokens) : ControllerBase
         .OrderBy(u => u.Id).Select(u => new { u.Id, u.Nombre, u.Correo, u.Rol, u.Activo })
         .ToListAsync());
 
+    // PUNTO 1: solo un administrador registra personal.
     [HttpPost("empleados")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Empleado(PersonalDto datos)
@@ -117,5 +121,6 @@ public class AuthController(TiendaDb db, Tokens tokens) : ControllerBase
         return Ok(new { mensaje = "Estado actualizado." });
     }
 
+    // PUNTO 5: devuelve datos públicos, nunca hash ni salt.
     private static object Ver(Usuario u) => new { u.Id, u.Nombre, u.Correo, u.Rol, u.Activo };
 }

@@ -15,7 +15,7 @@ No compartan contraseñas de GitHub ni tokens en el chat o en el repositorio.
 BUNDLE: COPIA LOCAL CON EL HISTORIAL DE LA REVISIÓN
    git clone Proyecto_Final_Web2_Git.bundle Proyecto_Final_Web2_Local
 
-El bundle contiene el historial local; GitHub tiene su propia inicialización.
+El bundle contiene una copia del historial del repositorio en esta revisión.
 Para colaborar en el repositorio publicado, usa el clon de GitHub de arriba.
 No fuerces el push de un bundle sobre la rama del equipo.
 

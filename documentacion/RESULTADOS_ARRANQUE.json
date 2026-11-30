@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-11-30",
+  "entorno": "Linux, SDK .NET 8.0.428; no automatiza la interfaz de Visual Studio",
+  "correctas": 3,
+  "casos": [
+    "Perfil http en Debug arranca desde una carpeta distinta con espacios",
+    "Primer administrador cargado desde User Secrets, sin ADMIN_EMAIL ni ADMIN_PASSWORD",
+    "Clave del administrador con caracteres Unicode conservada por JSON UTF-8"
+  ]
+}

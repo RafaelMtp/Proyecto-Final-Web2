@@ -13,6 +13,7 @@ public class TiendaDb(DbContextOptions<TiendaDb> options) : DbContext(options)
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        // PUNTO 6: la base también impide correos y códigos repetidos.
         model.Entity<Usuario>().HasIndex(x => x.Correo).IsUnique();
         model.Entity<Producto>().HasIndex(x => x.Codigo).IsUnique();
         model.Entity<Empleado>().HasIndex(x => x.UsuarioId).IsUnique();

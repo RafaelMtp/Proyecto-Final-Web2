@@ -1,0 +1,230 @@
+[
+  {
+    "punto": 1,
+    "archivo": "TiendaWeb2/Controllers/AuthController.cs",
+    "linea": 16,
+    "buscar": "PUNTO 1: el registro"
+  },
+  {
+    "punto": 1,
+    "archivo": "TiendaWeb2/Controllers/AuthController.cs",
+    "linea": 31,
+    "buscar": "PUNTO 1: valida"
+  },
+  {
+    "punto": 1,
+    "archivo": "TiendaWeb2/Services/Seguridad.cs",
+    "linea": 32,
+    "buscar": "PUNTO 1:"
+  },
+  {
+    "punto": 1,
+    "archivo": "TiendaWeb2/Controllers/AuthController.cs",
+    "linea": 94,
+    "buscar": "PUNTO 1: solo"
+  },
+  {
+    "punto": 1,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 136,
+    "buscar": "PUNTO 1:"
+  },
+  {
+    "punto": 1,
+    "archivo": "TiendaWeb2/Controllers/ProductosController.cs",
+    "linea": 90,
+    "buscar": "PUNTO 1: integración"
+  },
+  {
+    "punto": 2,
+    "archivo": "TiendaWeb2/Controllers/VentasController.cs",
+    "linea": 30,
+    "buscar": "PUNTO 2:"
+  },
+  {
+    "punto": 2,
+    "archivo": "TiendaWeb2/Controllers/ClientesController.cs",
+    "linea": 21,
+    "buscar": "PUNTO 2:"
+  },
+  {
+    "punto": 3,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 43,
+    "buscar": "PUNTO 3: comprueba"
+  },
+  {
+    "punto": 3,
+    "archivo": "TiendaWeb2/Controllers/ProductosController.cs",
+    "linea": 39,
+    "buscar": "PUNTO 3:"
+  },
+  {
+    "punto": 3,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 189,
+    "buscar": "PUNTO 3: rechaza"
+  },
+  {
+    "punto": 3,
+    "archivo": "TiendaWeb2/Controllers/VentasController.cs",
+    "linea": 22,
+    "buscar": "PUNTO 3:"
+  },
+  {
+    "punto": 4,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 37,
+    "buscar": "PUNTO 4: mensajes"
+  },
+  {
+    "punto": 4,
+    "archivo": "TiendaWeb2/wwwroot/js/comun.js",
+    "linea": 7,
+    "buscar": "PUNTO 4:"
+  },
+  {
+    "punto": 5,
+    "archivo": "TiendaWeb2/Models/Requests.cs",
+    "linea": 6,
+    "buscar": "PUNTO 5:"
+  },
+  {
+    "punto": 5,
+    "archivo": "TiendaWeb2/Controllers/AuthController.cs",
+    "linea": 124,
+    "buscar": "PUNTO 5:"
+  },
+  {
+    "punto": 6,
+    "archivo": "TiendaWeb2/Controllers/VentasController.cs",
+    "linea": 64,
+    "buscar": "PUNTO 6: toma"
+  },
+  {
+    "punto": 6,
+    "archivo": "TiendaWeb2/Controllers/VentasController.cs",
+    "linea": 59,
+    "buscar": "PUNTO 6: valida"
+  },
+  {
+    "punto": 6,
+    "archivo": "TiendaWeb2/Controllers/VentasController.cs",
+    "linea": 38,
+    "buscar": "PUNTO 6: evita"
+  },
+  {
+    "punto": 6,
+    "archivo": "TiendaWeb2/Controllers/ProductosController.cs",
+    "linea": 45,
+    "buscar": "PUNTO 6: impide"
+  },
+  {
+    "punto": 6,
+    "archivo": "TiendaWeb2/Controllers/ProductosController.cs",
+    "linea": 75,
+    "buscar": "PUNTO 6: un"
+  },
+  {
+    "punto": 6,
+    "archivo": "TiendaWeb2/Data/TiendaDb.cs",
+    "linea": 16,
+    "buscar": "PUNTO 6:"
+  },
+  {
+    "punto": 7,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 165,
+    "buscar": "PUNTO 7:"
+  },
+  {
+    "punto": 8,
+    "archivo": "TiendaWeb2/Services/TextoPlanoAttribute.cs",
+    "linea": 6,
+    "buscar": "PUNTO 8:"
+  },
+  {
+    "punto": 8,
+    "archivo": "TiendaWeb2/Models/Requests.cs",
+    "linea": 7,
+    "buscar": "public record RegistroDto"
+  },
+  {
+    "punto": 8,
+    "archivo": "TiendaWeb2/wwwroot/js/comun.js",
+    "linea": 15,
+    "buscar": "PUNTO 8:"
+  },
+  {
+    "punto": 8,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 169,
+    "buscar": "PUNTO 8:"
+  },
+  {
+    "punto": 9,
+    "archivo": "TiendaWeb2/Controllers/AuthController.cs",
+    "linea": 44,
+    "buscar": "PUNTO 9:"
+  },
+  {
+    "punto": 9,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 94,
+    "buscar": "PUNTO 9:"
+  },
+  {
+    "punto": 10,
+    "archivo": "despliegue/nginx.conf.example",
+    "linea": 1,
+    "buscar": "PUNTO 10:"
+  },
+  {
+    "punto": 10,
+    "archivo": "despliegue/web2.env.example",
+    "linea": 1,
+    "buscar": "PUNTO 10:"
+  },
+  {
+    "punto": 10,
+    "archivo": "despliegue/web2.service",
+    "linea": 4,
+    "buscar": "[Service]"
+  },
+  {
+    "punto": 11,
+    "archivo": "despliegue/nginx.conf.example",
+    "linea": 4,
+    "buscar": "PUNTO 11:"
+  },
+  {
+    "punto": 12,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 157,
+    "buscar": "PUNTO 12:"
+  },
+  {
+    "punto": 13,
+    "archivo": "TiendaWeb2/Program.cs",
+    "linea": 212,
+    "buscar": "PUNTO 13:"
+  },
+  {
+    "punto": 13,
+    "archivo": "TiendaWeb2/wwwroot/js/comun.js",
+    "linea": 23,
+    "buscar": "PUNTO 13:"
+  },
+  {
+    "punto": 13,
+    "archivo": "TiendaWeb2/wwwroot/js/catalogo.js",
+    "linea": 101,
+    "buscar": "PUNTO 13:"
+  },
+  {
+    "punto": 13,
+    "archivo": "TiendaWeb2/wwwroot/js/gestion.js",
+    "linea": 56,
+    "buscar": "PUNTO 13:"
+  }
+]

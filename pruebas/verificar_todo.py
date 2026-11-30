@@ -150,7 +150,7 @@ def pruebas(dbpath, env):
     verificar(ultimo[0]==429 and 'minuto' in ultimo[1].get('mensaje',''),'Límite de peticiones por IP')
 
 if __name__=='__main__':
-    subprocess.run([DOTNET,'build',str(ROOT/'TiendaWeb2/TiendaWeb2.csproj'),'-c','Release','--nologo'],check=True)
+    subprocess.run([DOTNET,'build',str(ROOT/'Proyecto_Final_Web2.sln'),'-c','Release','--nologo'],cwd=ROOT,check=True)
     with tempfile.TemporaryDirectory(prefix='web2-pruebas-') as temporal:
         with socket.socket() as s: s.bind(('127.0.0.1',0)); puerto=s.getsockname()[1]
         BASE=f'http://127.0.0.1:{puerto}'; CLAVE=secrets.token_urlsafe(18)+'Aa1!'
@@ -159,7 +159,7 @@ if __name__=='__main__':
             ADMIN_EMAIL='admin@pruebas.local',ADMIN_PASSWORD=CLAVE,INTEGRATION_API_KEY=secrets.token_hex(32))
         logpath=ROOT/'pruebas/servidor.log'
         with logpath.open('w') as log:
-            proc=subprocess.Popen([DOTNET,str(ROOT/'TiendaWeb2/bin/Release/net10.0/TiendaWeb2.dll')],
+            proc=subprocess.Popen([DOTNET,str(ROOT/'TiendaWeb2/bin/Release/net8.0/TiendaWeb2.dll')],
                 cwd=ROOT/'TiendaWeb2',env=env,stdout=log,stderr=subprocess.STDOUT)
             try:
                 for _ in range(200):
@@ -170,7 +170,7 @@ if __name__=='__main__':
                     time.sleep(.1)
                 else: raise RuntimeError('El servidor no arrancó: '+logpath.read_text())
                 pruebas(env['DB_PATH'],env)
-                resultado={'fecha':'2026-11-30','motor':'ASP.NET Core 10 + SQLite real','correctas':len(RESULTADOS),'casos':RESULTADOS}
+                resultado={'fecha':'2026-11-30','motor':'ASP.NET Core 8 + SQLite real','correctas':len(RESULTADOS),'casos':RESULTADOS}
                 (ROOT/'documentacion/RESULTADOS_API.json').write_text(json.dumps(resultado,ensure_ascii=False,indent=2),encoding='utf-8')
                 print(f'FINAL: {len(RESULTADOS)} comprobaciones API correctas.')
             finally:

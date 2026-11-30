@@ -36,11 +36,13 @@ public class ProductosController(TiendaDb db) : ControllerBase
     [Authorize(Roles = "Administrador,Empleado")]
     public async Task<IActionResult> Gestion() => Ok(await db.Productos.AsNoTracking().OrderBy(p => p.Id).ToListAsync());
 
+    // PUNTO 3: solo el personal puede crear productos.
     [HttpPost]
     [Authorize(Roles = "Administrador,Empleado")]
     public async Task<IActionResult> Crear(ProductoDto datos)
     {
         string codigo = datos.Codigo.Trim().ToUpperInvariant();
+        // PUNTO 6: impide repetir códigos de producto.
         if (await db.Productos.AnyAsync(p => p.Codigo == codigo))
             return Conflict(new { mensaje = "El código ya existe." });
         var producto = new Producto { Codigo = codigo, Nombre = datos.Nombre.Trim(),
@@ -70,6 +72,7 @@ public class ProductosController(TiendaDb db) : ControllerBase
         return Ok(producto);
     }
 
+    // PUNTO 6: un producto vendido se descontinúa, no se elimina.
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Eliminar(int id)
@@ -84,6 +87,7 @@ public class ProductosController(TiendaDb db) : ControllerBase
     }
 
     // Para comunicar otra API con x-api-key, no para exponer la clave en JavaScript.
+    // PUNTO 1: integración entre sistemas mediante API Key.
     [HttpGet("integracion")]
     public async Task<IActionResult> Integracion()
     {

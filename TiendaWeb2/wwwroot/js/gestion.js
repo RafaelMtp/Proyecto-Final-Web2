@@ -53,6 +53,7 @@ function limpiarProducto() {
     document.getElementById('guardarProducto').textContent = 'Guardar producto';
 }
 document.getElementById('cancelarProducto').addEventListener('click', limpiarProducto);
+// PUNTO 13: formulario para crear o modificar productos.
 document.getElementById('formProducto').addEventListener('submit', async e => {
     e.preventDefault();
     const boton = document.getElementById('guardarProducto');

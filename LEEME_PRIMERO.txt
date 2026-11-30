@@ -1,0 +1,33 @@
+PROYECTO FINAL WEB 2 - VISUAL STUDIO 2022 / .NET 8
+
+1. Extrae TODO el ZIP en una carpeta nueva. No lo abras dentro del ZIP.
+2. En Visual Studio Installer actualiza Visual Studio 2022 e instala
+   "Desarrollo de ASP.NET y web" y el SDK .NET 8.
+3. Haz doble clic en CONFIGURAR_WINDOWS.cmd una vez.
+   Elige y recuerda el correo y la contrasena del administrador.
+4. Abre Proyecto_Final_Web2.sln (en esta misma carpeta).
+5. Proyecto de inicio: TiendaWeb2. Perfil: http. Presiona F5 o Ctrl+F5.
+6. Se abre http://localhost:5187/index.html. Entra con el administrador
+   configurado. Los clientes se registran desde la pantalla Ingresar.
+
+SIN VISUAL STUDIO: doble clic en INICIAR_WINDOWS.cmd; deja la terminal abierta.
+PARA COMPILAR: doble clic en VERIFICAR_WINDOWS.cmd.
+
+SI DICE "NO SE ENCUENTRA EL PROYECTO":
+Abre el .sln de la carpeta extraida. Debe existir a su lado la carpeta
+TiendaWeb2 y dentro TiendaWeb2.csproj. No muevas solo el .sln.
+Los iniciadores incluidos usan rutas completas, incluso con espacios.
+
+SI FALTA NET 8 / SDK / RESTAURACION:
+Instala el SDK (el runtime solo no compila). Cierra y abre Visual Studio.
+La primera restauracion de NuGet necesita Internet. No hay SQL Server
+que configurar: SQLite se crea automaticamente.
+
+SI EL PUERTO ESTA OCUPADO: detiene la otra instancia antes de ejecutar.
+SI YA EXISTE ADMINISTRADOR: CONFIGURAR no cambia su contrasena.
+Conserva DatosLocal: contiene tus cuentas y ventas. No lo subas a Git.
+
+PARA ESTUDIAR: documentacion/Guia_Proyecto_Final_Web2.pdf.
+En Visual Studio, Ctrl+Shift+F y busca "PUNTO 1:" o cualquier otro numero.
+El PDF explica los 13 puntos y sus archivos/lineas. Hosting, dominio y
+certificado publico estan pendientes; no se contrataron servicios.

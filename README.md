@@ -3,28 +3,38 @@
 **Equipo:** Rafael Martínez Pérez, Juan Pablo y Axel Rosas.
 **Materia:** Programación Web 2. **Docente:** Patricia Vega.
 
-Tienda de tecnología: ASP.NET Core 10, SQLite, JWT y HTML/CSS/JavaScript. Retoma los conceptos de CRUD, paginación y JWT/API Key del semestre. Es una aplicación independiente: no modifica `nwind` ni necesita el túnel del otro equipo.
+Tienda de tecnología: ASP.NET Core 8, SQLite, JWT y HTML/CSS/JavaScript. Retoma los conceptos de CRUD, paginación y JWT/API Key del semestre. Es una aplicación independiente: no modifica `nwind` ni necesita el túnel del otro equipo.
 
 Repositorio: https://github.com/RafaelMtp/Proyecto-Final-Web2
 
-## Arranque rápido
+## Abrir en Visual Studio 2022 (.NET 8)
 
-1. Instala el **SDK .NET 10**: https://dotnet.microsoft.com/download/dotnet/10.0 . No basta instalar solo el Runtime.
-2. Descomprime el ZIP. Abre PowerShell dentro de `Proyecto_Final_Web2`.
-3. Ejecuta `powershell -ExecutionPolicy Bypass -File .\INICIAR.ps1`. El script pide el correo y contraseña del primer administrador (8 a 72 caracteres). El ajuste de ejecución solo aplica a ese proceso.
-4. Cuando aparezca `Now listening`, abre **http://localhost:5187**. No abras el HTML con doble clic ni cierres la terminal del servidor.
+1. Extrae **todo** el ZIP en una carpeta nueva. No abras archivos dentro del ZIP.
+2. En Visual Studio Installer actualiza **Visual Studio 2022** e instala **Desarrollo de ASP.NET y web** y el **SDK .NET 8** (no solo el Runtime).
+3. Haz doble clic en **CONFIGURAR_WINDOWS.cmd** una vez. Elige el correo y la contraseña del primer administrador. Se guardan como secretos de usuario de desarrollo fuera del proyecto; no se suben a Git.
+4. Abre **Proyecto_Final_Web2.sln**, ubicado en la carpeta principal. El proyecto de inicio es **TiendaWeb2** y el perfil es **http**.
+5. Presiona **F5** o **Ctrl+F5**. Abre **http://localhost:5187** y deja el servidor encendido.
 
-Alternativa manual (misma ventana de PowerShell):
+Sin Visual Studio: abre **INICIAR_WINDOWS.cmd**. Para verificar solo la compilación, abre **VERIFICAR_WINDOWS.cmd**.
+
+.NET 8 requiere Visual Studio 2022 17.8 o posterior; algunos SDK 8.0.4xx requieren una actualización posterior. Actualiza VS 2022 desde su instalador si no reconoce el SDK. Descarga: https://dotnet.microsoft.com/download/dotnet/8.0 . No se necesita Visual Studio 2026 para esta versión.
+
+Si Windows bloquea la ejecución por haber descargado el ZIP, revisa sus Propiedades y desbloquéalo antes de extraerlo. El iniciador usa una política de ejecución limitada a su propio proceso.
+
+### Si dice que no encuentra el proyecto
+
+La solución debe conservar a su lado la carpeta `TiendaWeb2` con `TiendaWeb2.csproj`. No muevas solo el `.sln`. Los iniciadores incluidos usan rutas completas, incluso si la carpeta tiene espacios. Desde una terminal en esta carpeta, también puedes ejecutar:
 
 ```powershell
-$env:ADMIN_EMAIL="admin@ejemplo.local"
-$env:ADMIN_PASSWORD="EligeTuPropiaClave123!"
+dotnet build Proyecto_Final_Web2.sln -c Release
 dotnet run --project TiendaWeb2/TiendaWeb2.csproj --launch-profile http
 ```
 
-La contraseña anterior es un ejemplo: elige la tuya. Las variables crean al **primer** administrador; cambiarlas después no cambia su contraseña. Linux/macOS: `bash INICIAR.sh`. Visual Studio 2026 o VS Code son opcionales; basta el SDK y una terminal.
+La primera compilación necesita Internet para restaurar NuGet. El primer arranque crea SQLite en `TiendaWeb2/DatosLocal/tienda.db`, una clave JWT local y 34 productos de ejemplo. No necesitas SQL Server, MySQL ni Node.js para ejecutar la app.
 
-La primera ejecución restaura NuGet y crea `TiendaWeb2/DatosLocal/tienda.db`, una clave JWT local y 34 productos de muestra. No requiere MySQL. No compartas `DatosLocal`. Conserva la base para no perder cuentas y ventas; no borres una base con datos reales. Para esta entrega parte del ZIP limpio, sin una base de versiones anteriores.
+`CONFIGURAR_WINDOWS.cmd` prepara al **primer** administrador. Ejecutarlo de nuevo no cambia la contraseña de una cuenta que ya existe. Conserva `DatosLocal` para no perder cuentas y ventas; no lo compartas ni borres una base con datos reales. Para esta entrega usa la carpeta nueva del ZIP y no copies una base de versiones anteriores. Si el puerto 5187 está ocupado, detén otra ejecución del proyecto.
+
+Linux/macOS: `bash INICIAR.sh`. Producción: configura variables de entorno; los secretos de usuario solo se cargan en Development.
 
 ## Recorrido para hoy
 
@@ -52,6 +62,8 @@ La primera ejecución restaura NuGet y crea `TiendaWeb2/DatosLocal/tienda.db`, u
 Los clientes se guardan en `Usuarios` con rol `Cliente`. Todo el personal, incluido el administrador inicial, tiene además un registro en `Empleados`.
 
 ## Archivos que deben estudiar
+
+La guía `documentacion/Guia_Proyecto_Final_Web2.pdf` localiza los 13 puntos con archivos y líneas. En Visual Studio usa **Ctrl+Shift+F** y busca `PUNTO 1:` o el número correspondiente. Las rutas siguientes parten de `TiendaWeb2/`.
 
 - `Program.cs`: configura servicios, base, primer administrador, JWT, permisos de URL y cabeceras.
 - `Controllers/AuthController.cs`: registro, login, bloqueo, altas de personal y baja de cuentas.
@@ -91,7 +103,7 @@ Este endpoint solo entrega código, nombre y existencias de productos disponible
 python pruebas/verificar_todo.py
 ```
 
-Compila y arranca una instancia real aislada con SQLite temporal; no toca la base del equipo ni necesita que su servidor esté encendido. Requiere Python 3 y .NET 10. Si Python se llama `py`, utiliza `py pruebas/verificar_todo.py`.
+Compila y arranca una instancia real aislada con SQLite temporal; no toca la base del equipo ni necesita que su servidor esté encendido. Requiere Python 3 y el SDK .NET 8. Si Python se llama `py`, utiliza `py pruebas/verificar_todo.py`.
 
 Pruebas opcionales de navegador (requieren Node.js):
 

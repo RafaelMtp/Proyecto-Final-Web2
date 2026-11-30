@@ -1,299 +1,424 @@
-INSTITUTO TECNOLÓGICO SUPERIOR<br/>DEL SUR DE GUANAJUATO
+VISUAL STUDIO 2022 • .NET 8 • 30 NOVIEMBRE 2026
 
-Ingeniería en Sistemas Computacionales
+# Proyecto finalWeb 2
 
-<b>PROYECTO FINAL</b><br/>Programación Web 2
+Equipo: Rafael Martínez Pérez, Juan Pablo y Axel Rosas.Docente: Patricia Vega. Instituto Tecnológico Superior del Sur de Guanajuato.
 
-Tienda de tecnología con JWT y API Key
+Tienda de tecnología con ASP.NET Core 8, SQLite, JWT, API Key y HTML/CSS/JavaScript. Esta guía sigue los 13 puntos de la captura y permite localizarlos dentro del código.
 
-<b>Integrantes</b><br/>Rafael Martínez Pérez<br/>Juan Pablo<br/>Axel Rosas
+## Primero: abrir la versión corregida
 
-<b>Docente</b><br/>Patricia Vega
+1. Extrae todo el ZIP en una carpeta nueva. No ejecutes el proyecto dentro del archivo comprimido.
 
-Guía de instalación, demostración y estudio<br/>30 de noviembre de 2026
+2. En Visual Studio Installer actualiza Visual Studio 2022 e instala Desarrollo de ASP.NET y web y el SDK .NET 8. El Runtime solo no compila.
 
-<b>Estado:</b> código corregido y probado localmente. La publicación, el dominio y el certificado público necesitan el hosting del equipo. No se contrataron servicios.
+3. Ejecuta CONFIGURAR_WINDOWS.cmd una vez. Elige y recuerda el correo y la contraseña del primer administrador.
+
+4. Abre Proyecto_Final_Web2.sln, en la carpeta principal. Proyecto de inicio: TiendaWeb2. Perfil: http. Presiona F5 o Ctrl+F5.
+
+5. Entra a http://localhost:5187. La base SQLite y 34 productos se crean automáticamente. No necesitas instalar un servidor de base de datos.
+
+Alternativa rápida: doble clic en INICIAR_WINDOWS.cmd; deja esa ventana abierta. VERIFICAR_WINDOWS.cmd compila la solución sin arrancar el servidor.
+
+## Qué se corrigió
+
+La versión anterior apuntaba a .NET 10. Esta apunta a net8.0, usa paquetes compatibles y añade una solución .sln con la ruta correcta al proyecto. Los iniciadores usan rutas completas. La configuración inicial ahora también se carga al ejecutar desde Visual Studio.
+
+Para ubicar un requisito: Ctrl+Shift+F y busca, por ejemplo, PUNTO 6:. Para saltar a una línea: abre el archivo, Ctrl+G y escribe el número. Las rutas de esta guía parten de la carpeta de la solución.
 
 
 ---
 
 
-1. Arránquenlo antes de estudiar
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
 
-Esta versión usa <b>ASP.NET Core 10 + SQLite</b>. No necesitas MySQL. Es independiente de nwind y del túnel del otro equipo; conserva los conceptos de las actividades JWT/API Key.
+# 01-02 / Usuarios y ventas
 
-Pasos en Windows
+## PUNTO 1. Registro, login, JWT y personal
 
-1. Instala el <b>SDK .NET 10</b>, descomprime el ZIP y abre PowerShell en la carpeta <b>Proyecto_Final_Web2</b>. No basta instalar solo el Runtime.
+TiendaWeb2/Controllers/AuthController.cs : 16
 
-2. Ejecuta el iniciador. Te pedirá un correo y una contraseña de 8 a 72 caracteres para el primer administrador:
+Registro: POST /api/auth/registro siempre crea rol Cliente; el cliente no puede elegir un rol superior.
+
+TiendaWeb2/Controllers/AuthController.cs : 31
+
+Login: compara la contraseña con su hash y emite el token si la cuenta está activa y no está bloqueada.
+
+TiendaWeb2/Services/Seguridad.cs : 32
+
+Tokens.Generar: firma el JWT, incluye usuario y rol, y establece vencimiento de dos horas.
+
+TiendaWeb2/Controllers/AuthController.cs : 94
+
+Empleado: [Authorize(Roles = "Administrador")] protege el alta de empleados y de otros administradores.
+
+TiendaWeb2/Program.cs : 136
+
+Primer arranque: crea al administrador en Usuarios y también en Empleados. El personal nuevo también queda en ambas tablas.
+
+TiendaWeb2/Controllers/ProductosController.cs : 90
+
+API Key adicional: GET /api/productos/integracion exige x-api-key. La clave se configura en el servidor; no va en el JavaScript.
+
+Qué decir: “El JWT acredita la sesión. Lleva sub (usuario), role, name, iss, aud, nbf, exp y jti. Está firmado, no cifrado: se puede leer, pero modificarlo invalida la firma. No guarda la contraseña”.
+
+## PUNTO 2. Ventas y baja lógica de clientes
+
+TiendaWeb2/Controllers/VentasController.cs : 30
+
+Crear: registra venta, detalles y reducción de existencias dentro de una transacción.
+
+TiendaWeb2/Controllers/ClientesController.cs : 21
+
+Estado: cambia Activo; no borra la fila del cliente ni sus ventas.
+
+Demostración: compra como cliente, abre Mis ventas y después desactiva ese cliente desde Administración. El registro queda guardado y la API rechaza su token mientras esté inactivo.
+
+
+---
+
+
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
+
+# 03-05 / Permisos y respuestas
+
+## PUNTO 3. Autorización de API y URL
+
+TiendaWeb2/Program.cs : 43
+
+AddJwtBearer valida firma, emisor, audiencia, vigencia, cuenta activa y coincidencia del rol con la base.
+
+TiendaWeb2/Controllers/ProductosController.cs : 39
+
+Los atributos [Authorize] y Roles se revisan en el backend; ocultar botones no concede ni quita permisos.
+
+TiendaWeb2/Program.cs : 189
+
+Antes de servir HTML: /gestion.html admite personal; /cuenta.html admite clientes. Sin sesión redirige al login; rol incorrecto recibe 403.
+
+TiendaWeb2/Controllers/VentasController.cs : 22
+
+Lista filtra por ClienteId cuando quien consulta es un cliente.
+
+JWT y cookie: sessionStorage conserva el token para Authorization: Bearer. Una cookie HttpOnly permite comprobar la URL al navegar directamente. La cookie por sí sola no autoriza las APIs.
+
+## PUNTO 4. Mensajes adecuados
+
+TiendaWeb2/Program.cs : 37
+
+Los errores de validación regresan un mensaje claro y los campos que requieren revisión.
+
+TiendaWeb2/wwwroot/js/comun.js : 7
+
+mensaje muestra texto de éxito o error; api comunica los errores HTTP al formulario.
+
+Respuesta corta: 400 = datos inválidos; 401 = falta sesión válida; 403 = sin permiso; 409 = conflicto; 429 = bloqueo o exceso de intentos.
+
+## PUNTO 5. Solo los datos necesarios
+
+TiendaWeb2/Models/Requests.cs : 6
+
+DTO de entrada: define los campos aceptados, sin recibir toda la entidad de base de datos.
+
+TiendaWeb2/Controllers/AuthController.cs : 124
+
+Ver devuelve Id, Nombre, Correo, Rol y Activo. No devuelve hash, salt ni contadores de intentos.
+
+Demostración: en Herramientas del navegador, Red/Network, revisa la respuesta del login. Envía token y datos públicos del usuario; la contraseña y su hash no aparecen.
+
+
+---
+
+
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
+
+# 06 / Reglas de negocio
+
+La API aplica estas reglas aunque alguien modifique los formularios o envíe peticiones sin usar la interfaz.
+
+| Regla | Dónde y qué comprobar |
+
+| --- | --- |
+
+| Precio real | TiendaWeb2/Controllers/VentasController.cs:64 / Calcula el subtotal con PrecioCentavos consultado en SQLite. No acepta el precio del carrito. |
+
+| Disponibilidad y stock | TiendaWeb2/Controllers/VentasController.cs:59 / Rechaza productos inexistentes, descontinuados o sin existencia suficiente. |
+
+| Productos repetidos | TiendaWeb2/Controllers/VentasController.cs:38 / Rechaza repetir el mismo producto en los detalles de una venta. |
+
+| Código duplicado | TiendaWeb2/Controllers/ProductosController.cs:45 / Normaliza el código a mayúsculas y comprueba que no exista. |
+
+| Historial de ventas | TiendaWeb2/Controllers/ProductosController.cs:75 / No elimina un producto que ya aparece en una venta. Puede descontinuarse. |
+
+| Duplicados en la base | TiendaWeb2/Data/TiendaDb.cs:16 / Índices únicos para correos, códigos y vínculo de empleados. |
+
+## Ejemplo para defender el precio
+
+El producto cuesta $299.00 en la base. Si un usuario intenta enviar un precio de $1.00, el servidor sigue calculando con 29900 centavos. Dos unidades suman 59800 centavos. El precio recibido del navegador no decide la venta.
+
+TiendaWeb2/Controllers/VentasController.cs : 50
+
+La transacción agrupa venta, detalles y stock. Si falla, no queda una compra guardada a medias.
+
+Prueba realizada: dos compras simultáneas de la última unidad producen una compra aceptada y un conflicto 409. El stock final queda en cero, nunca negativo.
+
+Demostración: crea un producto, repite su código, véndelo, intenta eliminarlo y después descontinúalo. Explica que las ventas históricas deben conservarse.
+
+
+---
+
+
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
+
+# 07-09 / Protección del acceso
+
+## PUNTO 7. Evitar clickjacking / iframe
+
+TiendaWeb2/Program.cs : 165
+
+Cabecera X-Frame-Options: DENY. La CSP agrega frame-ancestors 'none'.
 
 ```
-powershell -ExecutionPolicy Bypass -File .\INICIAR.ps1
-```
 
-El permiso del comando aplica solo a ese proceso. Si prefieres iniciar manualmente, elige tus propios datos:
-
-```
-$env:ADMIN_EMAIL="admin@ejemplo.local"
-$env:ADMIN_PASSWORD="EligeTuPropiaClave123!"
-dotnet run --project TiendaWeb2/TiendaWeb2.csproj --launch-profile http
-```
-
-3. Espera el mensaje <b>Now listening</b> y abre <b>http://localhost:5187</b>. Mantén abierta la terminal. Los HTML no se abren con doble clic.
-
-4. El primer arranque crea la base local, la clave JWT y 34 productos de muestra. Registra un cliente desde Ingresar. Los empleados y nuevos administradores se crean desde Administración.
-
-Para no perder tiempo
-
-Si dotnet no se reconoce, instala el SDK y abre otra terminal. Si falta una dependencia, revisa Internet para restaurar NuGet. Si el puerto 5187 está ocupado, cierra otra ejecución del proyecto. Si ya existe un administrador, cambiar ADMIN_PASSWORD no cambia su contraseña.
-
-La base está en <b>TiendaWeb2/DatosLocal/tienda.db</b>. Usa el ZIP limpio para comenzar; conserva esta carpeta después de empezar a trabajar. No la subas a GitHub ni borres una base con datos reales.
-
-Prueba automática sin afectar su tienda
+X-Frame-Options: DENY
+Content-Security-Policy: ... frame-ancestors 'none'
 
 ```
+
+Qué decir: “El navegador impide que otro sitio incruste nuestra página dentro de un iframe para engañar al usuario”. Mostrar las cabeceras en Network.
+
+## PUNTO 8. Validar entradas y prevenir XSS
+
+TiendaWeb2/Services/TextoPlanoAttribute.cs : 6
+
+TextoPlanoAttribute rechaza etiquetas y caracteres de control en campos de texto. No admite HTML enriquecido.
+
+TiendaWeb2/Models/Requests.cs : 7
+
+Los DTO aplican TextoPlano, longitudes, correo, rangos numéricos y formatos permitidos.
+
+TiendaWeb2/wwwroot/js/comun.js : 15
+
+elemento usa textContent: los valores se muestran como texto y no se interpretan como HTML.
+
+TiendaWeb2/Program.cs : 169
+
+La Content-Security-Policy restringe scripts y recursos al propio sitio.
+
+Demostración: intenta registrar un nombre con &lt;script&gt;. La API lo rechaza. Explica las tres capas: validación del servidor, salida como texto y CSP.
+
+## PUNTO 9. Tres intentos de acceso
+
+TiendaWeb2/Controllers/AuthController.cs : 44
+
+Login guarda IntentosFallidos; al tercero fija BloqueadoHastaUtc a 15 minutos. Durante ese tiempo responde 429.
+
+TiendaWeb2/Program.cs : 94
+
+Límite adicional de 30 peticiones de registro/login por minuto y dirección IP.
+
+Demostración: usa una cuenta de prueba y escribe tres contraseñas incorrectas. La tercera bloquea; ni la contraseña correcta entra durante el bloqueo. No bloqueen al administrador para la exposición. Se eligieron tres intentos; no se añadió CAPTCHA.
+
+
+---
+
+
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
+
+# 10-12 / Publicación y HTTPS
+
+Estado real: pendientes de completar en un servidor público. El proyecto incluye configuración y guía, pero no se contrató hosting, no se adquirió un dominio y no se instaló un certificado público. GitHub almacena el código; no ejecuta esta API.
+
+## PUNTO 10. Publicar en Azure o hosting
+
+despliegue/nginx.conf.example : 1
+
+Plantilla Nginx para enviar las peticiones al proceso .NET. Es configuración preparada, no evidencia de una publicación.
+
+despliegue/web2.env.example : 1
+
+Variables de entorno para producción. Los valores de ejemplo deben reemplazarse en el servidor.
+
+despliegue/web2.service : 4
+
+Plantilla systemd para mantener la aplicación ejecutándose.
+
+```
+
+dotnet publish TiendaWeb2/TiendaWeb2.csproj -c Release -o publicar
+
+```
+
+Para demostrarlo: URL pública accesible desde otro dispositivo y registro/login/venta funcionando después de reiniciar el servidor.
+
+## PUNTO 11. Dominio adquirido
+
+despliegue/nginx.conf.example : 4
+
+server_name debe usar el dominio real y su DNS debe apuntar al hosting.
+
+Para demostrarlo: dominio propio adquirido, DNS configurado y navegación con ese nombre. El valor .example incluido no es un dominio comprado ni operativo.
+
+## PUNTO 12. Certificado y HTTPS
+
+TiendaWeb2/Program.cs : 157
+
+En producción activa HSTS y redirección HTTPS. El certificado se instala en el hosting o proxy.
+
+Para demostrarlo: certificado válido en el navegador, dirección https:// y redirección desde HTTP. Un certificado local de desarrollo no demuestra este requisito público.
+
+Procedimiento y precauciones: documentacion/PUBLICAR_Y_SEGURIDAD.md. Conserven SQLite en almacenamiento persistente y configuren secretos fuera de Git. .NET 8 se mantiene aquí por su entorno de clase; para una publicación permanente usen una versión soportada y repitan las pruebas. Su soporte terminó el 10/11/2026.
+
+
+---
+
+
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
+
+# 13 / Interfaz y asincronismo
+
+## PUNTO 13. Frontend que puedan explicar
+
+TiendaWeb2/Program.cs : 212
+
+UseDefaultFiles y UseStaticFiles sirven los archivos de wwwroot.
+
+TiendaWeb2/wwwroot/js/comun.js : 23
+
+api: realiza fetch, añade Bearer, espera JSON y comunica errores.
+
+TiendaWeb2/wwwroot/js/catalogo.js : 101
+
+Botón Comprar: envía productoId y cantidad; la API responde el total real.
+
+TiendaWeb2/wwwroot/js/gestion.js : 56
+
+Formulario de productos: crea o modifica desde el panel del personal.
+
+| Archivo en TiendaWeb2/wwwroot/ | Función |
+
+| --- | --- |
+
+| index.html + js/catalogo.js | Catálogo, filtro, páginas al hacer scroll, carrito y compra. |
+
+| login.html + js/login.js | Registro y login; guarda el JWT y abre la pantalla permitida. |
+
+| cuenta.html + js/cuenta.js | Historial de ventas del cliente autenticado. |
+
+| gestion.html + js/gestion.js | Productos, clientes, ventas y personal según el rol. |
+
+| css/estilos.css | Colores, espacios, tamaños, formularios y adaptación móvil. |
+
+## Qué pasa al presionar un botón
+
+El evento submit/click captura los datos. JavaScript llama a api(); esta usa fetch para enviar HTTP. El controlador valida permisos y datos, consulta SQLite y devuelve JSON. El frontend muestra el resultado.
+
+async/await: permite esperar la respuesta de una operación asíncrona sin bloquear por esa espera la ejecución del resto de la página. El código que necesita el resultado continúa después de await. El botón se deshabilita durante la petición y se habilita al terminar.
+
+Reparto sugerido: Rafa: interfaz y carrito. Juan Pablo: JWT, API Key y permisos. Axel: ventas, base, stock y baja lógica. Los tres deben poder explicar el recorrido completo de una compra.
+
+
+---
+
+
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
+
+# Pruebas y errores de arranque
+
+Revisión del 30 de noviembre de 2026, con SDK .NET 8.0.428. Las pruebas locales usan SQLite real y cuentas temporales, sin modificar una base del equipo.
+
+| Comprobación | Resultado observado |
+
+| --- | --- |
+
+| Compilación Debug y Release | Correctas: cero errores y cero advertencias. |
+
+| Publicación Release | dotnet publish generó los archivos para el servidor. |
+
+| API real | 80 comprobaciones correctas: roles, JWT, API Key, validaciones, ventas, stock y bloqueo. |
+
+| Interfaz Chromium | 19 comprobaciones correctas: formularios, compras, permisos, vista móvil, filtros y scroll. |
+
+| Arranque de desarrollo | Perfil http desde otra carpeta; primer administrador desde User Secrets; contraseña Unicode. |
+
+| NuGet | La consulta de vulnerabilidades, incluidas dependencias transitivas, no reportó paquetes vulnerables. |
+
+Evidencias: documentacion/RESULTADOS_API.json, RESULTADOS_INTERFAZ.json y RESULTADOS_ARRANQUE.json. La verificación local se hizo en Linux con el SDK 8; no automatiza la ventana de Visual Studio. El repositorio incluye además una tarea de compilación con MSBuild de VS 2022 en Windows.
+
+```
+
 python pruebas/verificar_todo.py
+
 ```
 
-Necesita Python 3 y .NET 10. Compila y levanta otra instancia con una base temporal. Se revisaron <b>80 casos de API y 19 de interfaz</b> con servidor real. Los resultados están en documentacion/RESULTADOS_*.json.
+Requiere Python 3 y SDK .NET 8. Compila y arranca otra instancia con una base temporal. Las pruebas opcionales del navegador y sus dependencias están explicadas en README.md. No se necesita Node.js para usar la tienda.
+
+| Si aparece... | Qué revisar |
+
+| --- | --- |
+
+| No se encuentra el proyecto | Extraer todo el ZIP y abrir Proyecto_Final_Web2.sln; mantener TiendaWeb2/TiendaWeb2.csproj en su ruta. |
+
+| SDK no encontrado / NETSDK1045 | Instalar SDK .NET 8 y actualizar VS 2022; reiniciar Visual Studio. |
+
+| Error NuGet / NU1301 | La primera restauración requiere Internet y acceso a nuget.org. |
+
+| Primer administrador sin configurar | Ejecutar CONFIGURAR_WINDOWS.cmd antes de F5. |
+
+| Puerto 5187 ocupado | Detener la otra ejecución antes de iniciar esta. |
 
 
 ---
 
 
-2. Qué hace cada parte
+GUÍA DE REVISIÓN • PROGRAMACIÓN WEB 2
 
-Parte | Responsabilidad
+# Guion para defender el proyecto
 
-Frontend: wwwroot/ | HTML dibuja pantallas; CSS da formato; JavaScript atiende botones y consulta la API con fetch.
+Presentación breve: “Nuestra tienda tiene una API en ASP.NET Core 8. Los clientes se registran y compran. El personal trabaja según su rol. El servidor comprueba permisos, usa el precio de la base y guarda cada venta con su actualización de existencias”.
 
-Controladores: Controllers/ | Reciben peticiones, comprueban permisos y aplican reglas de negocio.
+## Recorrido de 8 a 10 minutos
 
-DTO: Models/Requests.cs | Define los datos de entrada y sus validaciones. Un registro público no recibe un rol.
+1. Registrar un cliente y comprar. Mostrar el historial y explicar precio/stock.
 
-Base: Data/TiendaDb.cs | EF Core consulta SQLite; define tablas, relaciones e índices únicos.
+2. Entrar como administrador, crear un empleado y mostrar dónde se permite otro administrador.
 
-Servicios: Services/ | Seguridad.cs crea hashes y JWT. TextoPlanoAttribute valida los campos sin HTML.
+3. Crear un producto, repetir su código, venderlo y mostrar el rechazo al eliminarlo.
 
-Arranque: Program.cs | Registra servicios, crea la base y el primer administrador, configura JWT, URL y cabeceras.
+4. Dar de baja un cliente. Explicar que sus ventas permanecen guardadas.
 
-Permisos que deben poder explicar
+5. Abrir /gestion.html como cliente: 403. Abrirlo sin sesión: redirección al login.
 
-Acción | Cliente | Empleado | Administrador
+6. Bloquear una cuenta de prueba con tres fallos. Mostrar los comentarios PUNTO 1 a PUNTO 9 y PUNTO 13.
 
-Comprar y ver compras propias | Sí | Cuenta cliente aparte | Cuenta cliente aparte
+7. Para PUNTO 10 a PUNTO 12, distinguir las plantillas de la evidencia pública todavía pendiente.
 
-Ventas manuales / todas las ventas | No | Sí | Sí
+## Respuestas que deben dominar
 
-Crear y editar productos | No | Sí | Sí
+| Pregunta | Respuesta |
 
-Eliminar producto no vendido | No | No | Sí
+| --- | --- |
 
-Baja lógica de clientes | No | Sí | Sí
+| ¿Autenticación o autorización? | Autenticación comprueba quién eres; autorización decide qué puedes hacer. |
 
-Crear personal / suspender personal | No | No | Sí
+| ¿Qué es un endpoint? | Un método HTTP y una ruta: POST /api/ventas registra una venta. |
 
-<b>Importante:</b> ocultar botones no es la protección principal. La API revisa roles y el servidor bloquea las URL privadas antes de entregar el HTML.
+| ¿Por qué no confiar en el carrito? | El usuario controla el navegador. El servidor valida y vuelve a consultar el precio. |
 
-Tres archivos JavaScript para ubicar rápido
+| ¿Salir invalida todo JWT? | Borra la sesión de ese navegador. Una copia del JWT sigue vigente hasta vencer; una cuenta inactiva es rechazada. |
 
-<b>comun.js:</b> api(), mensajes y sesión.<br/><b>catalogo.js:</b> filtros, scroll, carrito y compra.<br/><b>gestion.js:</b> productos, clientes, ventas y personal.
+| ¿Qué es baja lógica? | Marcar Activo=false, conservando el registro y el historial. |
 
+## Referencias técnicas
 
----
+Microsoft: requisitos de .NET 8 y Visual Studio
 
+Microsoft: secretos de desarrollo
 
-3. JWT, API Key y acceso por URL
+Microsoft: JWT Bearer
 
-Qué pasa al iniciar sesión
+Microsoft: soporte de .NET
 
-1. login.js envía correo y contraseña a POST /api/auth/login.<br/>2. AuthController consulta la cuenta, los intentos y el hash de la contraseña.<br/>3. Tokens.Generar firma un JWT de dos horas.<br/>4. El navegador guarda el token en sessionStorage y envía Authorization: Bearer a las APIs.<br/>5. Program.cs comprueba firma, emisor, audiencia, vencimiento, cuenta activa y rol antes de autorizar.
+OWASP: prevención de XSS
 
-Qué contiene el JWT
-
-Dato | Significado
-
-sub | Identificador del usuario.
-
-name / role | Nombre y rol de la cuenta.
-
-iss / aud | Quién lo emite y a qué aplicación se dirige.
-
-nbf / exp | Desde cuándo es válido y cuándo vence.
-
-jti | Identificador de este token.
-
-El JWT está <b>firmado, no cifrado</b>. Se puede leer su contenido; la firma permite detectar cambios. No lleva contraseña, hash ni API Key. Decodificarlo no demuestra que sea válido: el servidor verifica la firma.
-
-Por qué hay también una cookie
-
-Al escribir una URL en el navegador, este no añade el Bearer guardado en sessionStorage. Por eso el login establece una cookie HttpOnly para que el servidor proteja gestion.html y cuenta.html. Esa cookie solo abre páginas: las APIs siguen exigiendo Bearer. Tiene SameSite=Strict y usa Secure cuando hay HTTPS.
-
-Sin sesión, una URL privada redirige al login; con un rol incorrecto devuelve 403. Salir limpia el token y la cookie del navegador. Una copia externa del JWT no se revoca al salir: vence a las dos horas; una cuenta suspendida es rechazada mientras siga inactiva.
-
-API Key: comunicación entre sistemas
-
-GET /api/productos/integracion exige <b>x-api-key</b>, comparada con INTEGRATION_API_KEY del servidor. Devuelve código, nombre y existencia. No da permisos de administrador. La clave se comparte con el servidor consumidor, nunca se escribe en el JavaScript público.
-
-
----
-
-
-4. Ventas, datos y validaciones
-
-El recorrido de una compra
-
-El carrito envía identificadores y cantidades. VentasController comprueba que el cliente esté activo y que los productos existan, estén disponibles y tengan stock. Vuelve a consultar los precios de SQLite, calcula total y subtotales, descuenta existencias y guarda la venta. Todo se confirma dentro de una <b>transacción</b>.
-
-Ejemplo: el producto cuesta $299.00. Aunque alguien envíe un precio de $1 desde el navegador, la API usa 29900 centavos de la base. Si compra dos, registra 59800 centavos. Los enteros evitan errores de redondeo con importes monetarios.
-
-Tabla | Qué guarda
-
-Usuarios | Clientes y personal: nombre, correo, rol, estado, hash/salt e intentos.
-
-Empleados | Vincula un usuario de personal; incluye al administrador inicial.
-
-Productos | Código, descripción, precio en centavos, stock y disponibilidad.
-
-Ventas | Cliente, fecha y total.
-
-Detalles | Productos, cantidades y precios históricos de cada venta.
-
-Reglas que ya están implementadas
-
-• Correo y código de producto únicos, también respaldados por índices en SQLite.<br/>• Registro público siempre crea Cliente; solo un administrador crea personal.<br/>• No vender productos descontinuados, sin stock, repetidos o con cantidad inválida.<br/>• No comprar a nombre de otro cliente.<br/>• No eliminar un producto vendido; se descontinúa para conservar el historial.<br/>• Baja lógica: Activo=false conserva los datos y bloquea acceso.<br/>• No desactivar la propia cuenta administradora.
-
-Seguridad en palabras sencillas
-
-<b>Contraseña:</b> hash PBKDF2-SHA256 con salt distinto por cuenta; no se guarda en texto plano.<br/><b>Acceso:</b> tres fallos bloquean 15 minutos; también se limita la cantidad de peticiones por IP.<br/><b>XSS:</b> se rechazan etiquetas en los textos y se muestra contenido con textContent; CSP limita scripts.<br/><b>Clickjacking:</b> X-Frame-Options: DENY y frame-ancestors 'none' impiden embeber la página en un iframe.
-
-
----
-
-
-5. Demostración de 8 a 10 minutos
-
-Paso | Acción y explicación
-
-1. Cliente | Registrar una cuenta, iniciar sesión y mostrar el catálogo. Explicar que el rol no lo elige el cliente.
-
-2. Compra | Agregar un producto y comprar. Mostrar Mis ventas. El total viene de la API.
-
-3. Administrador | Cerrar sesión e ingresar con el administrador. Crear un empleado y mostrar la opción Administrador.
-
-4. Producto | Agregar un producto con stock y precio. Repetir su código para mostrar el rechazo.
-
-5. Venta manual | Seleccionar un cliente y un producto. Registrar una venta. Verificar el stock y el total.
-
-6. Historial | Intentar eliminar el producto vendido: debe rechazarse. Descontinuarlo desde Editar.
-
-7. Baja lógica | Dar de baja un cliente; explicar que permanece guardado y su JWT deja de ser aceptado mientras esté inactivo.
-
-8. Roles | Ingresar como empleado: no hay altas de personal ni eliminación. Como cliente, abrir /gestion.html: HTTP 403.
-
-9. Tres intentos | Usar una cuenta de prueba; introducir tres contraseñas incorrectas. El tercer fallo indica el bloqueo.
-
-10. Código | Ubicar [Authorize], Tokens.Generar, el precio consultado a la base y BeginTransactionAsync.
-
-Reparto sugerido; los tres deben conocer el flujo
-
-<b>Rafa:</b> interfaz, fetch, carrito, filtros y recorrido de la compra.<br/><b>Juan Pablo:</b> login, JWT, API Key, roles y protección por URL.<br/><b>Axel:</b> base de datos, ventas, transacción, stock y baja lógica.
-
-Preparación antes de pasar
-
-Tengan creadas una cuenta cliente, una de empleado y el administrador. Recuerden las contraseñas. Dejen lista una cuenta aparte para bloquearla. No bloqueen al administrador durante la primera parte. Mantengan el servidor encendido y prueben el recorrido una vez.
-
-<b>Frase de presentación:</b> “Nuestro proyecto es una tienda web con una API en ASP.NET Core. El cliente puede registrarse y comprar; el personal trabaja según su rol. El servidor valida los permisos y registra cada venta con el precio real de la base de datos”.
-
-
----
-
-
-6. Preguntas que deben dominar
-
-¿Autenticación y autorización son lo mismo?
-
-No. Autenticación identifica al usuario al entrar; autorización decide qué acciones puede hacer según su rol.
-
-¿Qué es un endpoint?
-
-Una ruta y un método de la API que resuelven una operación. POST /api/ventas registra una venta; GET /api/ventas consulta las permitidas.
-
-¿Qué pasa si cambian el rol dentro del JWT?
-
-La firma deja de coincidir. Además, el servidor contrasta el rol del token con la cuenta guardada en la base.
-
-¿401, 403, 409 y 429 qué significan?
-
-401: falta una sesión válida. 403: hay sesión, pero no permiso. 409: conflicto, por ejemplo código repetido o stock insuficiente. 429: bloqueo temporal o demasiadas peticiones.
-
-¿Para qué sirve async/await?
-
-Permite esperar la respuesta HTTP o de la base sin bloquear por esa espera. El código que necesita el resultado continúa después de await.
-
-¿Por qué no aceptan el precio del carrito?
-
-El navegador lo controla el usuario y lo puede modificar. El backend consulta el precio de la base y calcula el total.
-
-¿Qué significa una transacción?
-
-Agrupa los cambios: venta, detalles y stock se guardan juntos. Si la operación falla, no debe quedar una venta incompleta.
-
-¿Qué es un DTO y por qué usarlo?
-
-Un objeto con los campos permitidos de entrada. Evita recibir directamente toda la entidad; por ejemplo, un cliente no envía su rol ni un hash de contraseña.
-
-¿Dónde está la inyección de dependencias?
-
-Program.cs registra TiendaDb con AddDbContext y Tokens con AddSingleton. ASP.NET Core los entrega a los constructores de los controladores.
-
-¿Por qué SQLite y qué falta para entregar todo?
-
-SQLite simplifica la práctica porque la base es un archivo. El código y las pruebas locales están listos; todavía falta publicar en un hosting y demostrar dominio adquirido y HTTPS público.
-
-
----
-
-
-7. Entrega, publicación y referencias
-
-Qué está verificado
-
-Compilación .NET 10 sin errores ni advertencias; 80 comprobaciones de API y 19 de interfaz usando SQLite y servidor reales. Incluyen permisos, formularios, hash, bloqueo, token inválido/vencido, API Key, venta, precio manipulado, stock y compras simultáneas. Los casos están detallados en los JSON de documentacion/.
-
-La app registra ventas académicas; no procesa cobros con tarjeta. La verificación local no garantiza la configuración de un hosting ajeno.
-
-Qué entregar y qué falta
-
-Elemento | Estado
-
-Código, frontend, pruebas y guía | Incluidos en el ZIP.
-
-Historial de Git | Incluido en el archivo .bundle; se importa con git clone.
-
-Repositorio GitHub | github.com/RafaelMtp/Proyecto-Final-Web2. El repositorio contiene el código; no es el hosting de la app.
-
-Hosting público | Pendiente de cuenta y despliegue del equipo.
-
-Dominio adquirido y TLS/HTTPS | Pendientes de dominio, DNS y certificado en el hosting.
-
-Las plantillas de despliegue están en <b>despliegue/</b>. La guía detallada está en <b>documentacion/PUBLICAR_Y_SEGURIDAD.md</b>. No se contrataron servicios ni se compró dominio. GitHub Pages no puede ejecutar esta API .NET.
-
-Orden para publicar
-
-Compilar con dotnet publish; configurar secretos y una ruta persistente para SQLite; desplegar en un hosting compatible; apuntar el dominio; activar TLS; probar otra vez roles y ventas desde la URL pública. No subir la base, claves ni contraseñas al repositorio.
-
-Referencias técnicas consultadas el 30/11/2026
-
-<link href="https://learn.microsoft.com/dotnet/core/install/windows" color="#174f83">Instalación de .NET - https://learn.microsoft.com/dotnet/core/install/windows</link>
-
-<link href="https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication" color="#174f83">Autenticación JWT - https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication</link>
-
-<link href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" color="#174f83">Almacenamiento de contraseñas - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html</link>
-
-<link href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" color="#174f83">Prevención de XSS - https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html</link>
-
-<link href="https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html" color="#174f83">Defensa contra clickjacking - https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html</link>
-
-<link href="https://learn.microsoft.com/aspnet/core/host-and-deploy/linux-nginx" color="#174f83">Publicar con Nginx - https://learn.microsoft.com/aspnet/core/host-and-deploy/linux-nginx</link>
+Repositorio: github.com/RafaelMtp/Proyecto-Final-Web2

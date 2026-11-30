@@ -4,6 +4,7 @@ function dinero(centavos) {
     return (centavos / 100).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 }
 
+// PUNTO 4: muestra mensajes legibles al usuario.
 function mensaje(id, texto, error = false) {
     const caja = document.getElementById(id);
     if (!caja) return;
@@ -11,6 +12,7 @@ function mensaje(id, texto, error = false) {
     caja.className = error ? 'mensaje error' : 'mensaje';
 }
 
+// PUNTO 8: inserta texto; no interpreta HTML del usuario.
 function elemento(tipo, texto = '', clase = '') {
     const el = document.createElement(tipo);
     el.textContent = texto;
@@ -18,6 +20,7 @@ function elemento(tipo, texto = '', clase = '') {
     return el;
 }
 
+// PUNTO 13: conecta los formularios con la API usando fetch.
 async function api(ruta, opciones = {}) {
     const headers = { 'Accept': 'application/json', ...(opciones.headers || {}) };
     if (opciones.body) headers['Content-Type'] = 'application/json';

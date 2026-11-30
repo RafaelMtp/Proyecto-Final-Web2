@@ -1,6 +1,6 @@
 {
   "fecha": "2026-11-30",
-  "motor": "ASP.NET Core 10 + SQLite real",
+  "motor": "ASP.NET Core 8 + SQLite real",
   "correctas": 80,
   "casos": [
     "Página pública (HTTP 200)",

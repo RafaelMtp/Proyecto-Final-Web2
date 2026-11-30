@@ -29,6 +29,7 @@ public static class Claves
 
 public class Tokens(string secreto)
 {
+    // PUNTO 1: firma el JWT con usuario, rol y vencimiento.
     public string Generar(Usuario usuario)
     {
         var claims = new[]

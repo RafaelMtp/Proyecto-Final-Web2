@@ -3,6 +3,7 @@ using TiendaWeb2.Services;
 
 namespace TiendaWeb2.Models;
 
+// PUNTO 5: DTO con los campos permitidos de entrada.
 public record RegistroDto(
     [Required, TextoPlano(2), StringLength(90, MinimumLength = 2)] string Nombre,
     [Required, EmailAddress, StringLength(160)] string Correo,

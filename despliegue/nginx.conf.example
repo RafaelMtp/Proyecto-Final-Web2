@@ -1,5 +1,7 @@
+# PUNTO 10: plantilla para alojar la aplicación; despliegue pendiente.
 server {
     listen 80;
+    # PUNTO 11: sustituir por un dominio adquirido y configurar su DNS.
     server_name tienda.tu-dominio.example;
     client_max_body_size 128k;
     location / {

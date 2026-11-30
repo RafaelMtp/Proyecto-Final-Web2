@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace TiendaWeb2.Services;
 
 // Los campos de la tienda no admiten HTML.
+// PUNTO 8: rechaza etiquetas y caracteres de control.
 public class TextoPlanoAttribute(int minimo = 0) : ValidationAttribute
 {
     public override bool IsValid(object? value)

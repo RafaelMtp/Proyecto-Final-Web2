@@ -18,6 +18,7 @@ public class ClientesController(TiendaDb db) : ControllerBase
         .Select(x => new { x.Id, x.Nombre, x.Correo, x.Activo, x.CreadoUtc })
         .ToListAsync());
 
+    // PUNTO 2: baja lógica; conserva al cliente y sus ventas.
     [HttpPut("{id:int}/estado")]
     public async Task<IActionResult> Estado(int id, EstadoDto datos)
     {

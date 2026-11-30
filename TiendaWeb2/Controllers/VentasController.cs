@@ -19,6 +19,7 @@ public class VentasController(TiendaDb db) : ControllerBase
         int miId = int.Parse(User.FindFirstValue("sub")!);
         bool gestion = User.IsInRole("Administrador") || User.IsInRole("Empleado");
         var consulta = db.Ventas.AsNoTracking();
+        // PUNTO 3: cada cliente solo consulta sus ventas.
         if (!gestion) consulta = consulta.Where(x => x.ClienteId == miId);
         var ventas = await consulta.Include(x => x.Detalles).OrderByDescending(x => x.Id).ToListAsync();
         return Ok(ventas.Select(x => new { x.Id, x.ClienteId, x.FechaUtc, x.TotalCentavos,
@@ -26,6 +27,7 @@ public class VentasController(TiendaDb db) : ControllerBase
                 d.Cantidad, d.PrecioCentavos, d.SubtotalCentavos }) }));
     }
 
+    // PUNTO 2: registra venta y detalles en una transacción.
     [HttpPost]
     public async Task<IActionResult> Crear(NuevaVentaDto datos)
     {
@@ -33,6 +35,7 @@ public class VentasController(TiendaDb db) : ControllerBase
             return BadRequest(new { mensaje = "Agrega entre 1 y 30 productos." });
         if (datos.Items.Any(x => x is null || x.ProductoId <= 0 || x.Cantidad < 1 || x.Cantidad > 30))
             return BadRequest(new { mensaje = "Cantidad o producto inválido." });
+        // PUNTO 6: evita productos repetidos en la misma venta.
         if (datos.Items.Select(x => x.ProductoId).Distinct().Count() != datos.Items.Count)
             return BadRequest(new { mensaje = "No repitas un producto en la venta." });
 
@@ -53,10 +56,12 @@ public class VentasController(TiendaDb db) : ControllerBase
             long total = 0;
             foreach (var item in datos.Items)
             {
+                // PUNTO 6: valida disponibilidad y stock antes de vender.
                 if (!productos.TryGetValue(item.ProductoId, out var producto) || !producto.Disponible)
                     return BadRequest(new { mensaje = "Un producto ya no está disponible." });
                 if (producto.Existencia < item.Cantidad)
                     return Conflict(new { mensaje = "No hay existencia suficiente de " + producto.Nombre });
+                // PUNTO 6: toma el precio de la base, no del navegador.
                 long subtotal = (long)producto.PrecioCentavos * item.Cantidad;
                 total += subtotal;
                 if (total > int.MaxValue) return BadRequest(new { mensaje = "Venta demasiado grande." });
